@@ -99,7 +99,7 @@ Mantenimiento **adaptativo** aplicado con la técnica de **migración**. Plan co
 |----|----------|------|---------|--------|
 | MIG-01 | Esquema destino en Supabase | `feature/MIG-01-esquema-supabase` | 2.0.0-alpha.1 | Implementada |
 | MIG-02 | Capa de datos sobre Supabase | `feature/MIG-02-capa-datos-supabase` | 2.0.0-alpha.2 | Implementada |
-| MIG-03 | Migración y verificación de datos | `feature/MIG-03-migracion-datos` | 2.0.0 | Pendiente |
+| MIG-03 | Migración y verificación de datos | `feature/MIG-03-migracion-datos` | 2.0.0 | Implementada |
 
 ## MIG-01 · Esquema destino
 

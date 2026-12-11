@@ -17,6 +17,7 @@ Proyecto académico del módulo **Mantenimiento de Software** (Corporación Univ
 - JavaScript (sin frameworks)
 - Tailwind CSS (CDN)
 - Supabase (PostgreSQL + API REST) con `supabase-js` (CDN)
+- Node.js 18+ para los scripts de migración (sin dependencias)
 
 ## Estructura
 
@@ -32,9 +33,15 @@ Proyecto académico del módulo **Mantenimiento de Software** (Corporación Univ
 ├── supabase/
 │   └── migrations/
 │       └── 001_esquema_tickets.sql
+├── scripts/
+│   ├── comun.mjs
+│   ├── migrar-respaldo.mjs
+│   └── verificar-migracion.mjs
 ├── docs/
 │   ├── historias-de-usuario.md
 │   └── plan-migracion.md
+├── .env.example
+├── package.json
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -54,3 +61,12 @@ Flujo: `feature/*` → `develop` → `qa` → `main` (siempre mediante Pull Requ
 ## Historias de usuario
 
 Ver [docs/historias-de-usuario.md](docs/historias-de-usuario.md).
+
+## Migración de datos desde la 1.4.0
+
+```bash
+cp .env.example .env          # escribe SUPABASE_URL y SUPABASE_ANON_KEY
+npm run migrar -- tickets-respaldo-AAAA-MM-DD.json --simular
+npm run migrar -- tickets-respaldo-AAAA-MM-DD.json
+npm run verificar -- tickets-respaldo-AAAA-MM-DD.json
+```
