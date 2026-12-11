@@ -20,7 +20,8 @@
           Importar respaldo
           <input id="importar" type="file" accept="application/json,.json" class="hidden">
         </label>
-        <span class="text-xs bg-indigo-900/40 px-2 py-1 rounded">v1.4.0</span>
+        <span id="conexion" class="text-xs bg-white/10 px-2 py-1 rounded">Supabase: conectando…</span>
+        <span class="text-xs bg-indigo-900/40 px-2 py-1 rounded">v2.0.0-alpha.2</span>
       </div>
     </div>
   </header>
@@ -105,6 +106,9 @@
     Mesa de Ayuda &middot; Proyecto académico - Mantenimiento de Software
   </footer>
 
+  <!-- MIG-02: cliente de Supabase y configuración del proyecto (js/config.js no se sube al repositorio) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
   <script src="js/validation.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/filters.js"></script>

@@ -5,21 +5,25 @@ Proyecto académico del módulo **Mantenimiento de Software** (Corporación Univ
 
 ## Cómo ejecutarla
 
-No requiere instalación: abre `index.html` en el navegador (se necesita internet para cargar Tailwind CSS desde su CDN).
+1. Crea un proyecto en [Supabase](https://supabase.com) y ejecuta `supabase/migrations/001_esquema_tickets.sql` en el SQL Editor.
+2. Copia `js/config.example.js` como `js/config.js` y escribe la URL y la clave pública (anon) del proyecto.
+3. Abre `index.html` en el navegador (se necesita internet para Tailwind CSS, supabase-js y la base de datos).
 
-> **Migración en curso (v2.0.0):** el almacenamiento pasará de `localStorage` a Supabase. Ver [docs/plan-migracion.md](docs/plan-migracion.md).
+> Hasta la versión 1.4.0 los datos se guardaban en el `localStorage` del navegador. Para pasar tickets de la 1.4.0 a la 2.0.0, sigue [docs/plan-migracion.md](docs/plan-migracion.md).
 
 ## Tecnologías
 
 - HTML5
 - JavaScript (sin frameworks)
 - Tailwind CSS (CDN)
+- Supabase (PostgreSQL + API REST) con `supabase-js` (CDN)
 
 ## Estructura
 
 ```
 ├── index.html
 ├── js/
+│   ├── config.example.js
 │   ├── validation.js
 │   ├── storage.js
 │   ├── filters.js
