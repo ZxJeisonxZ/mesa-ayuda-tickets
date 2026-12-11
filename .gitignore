@@ -13,5 +13,10 @@ notas-personales.txt
 # Respaldos generados por la aplicación (HU-05)
 tickets-respaldo-*.json
 
-# MIG-02: credenciales del proyecto de Supabase (nunca se suben)
+# MIG-02/MIG-03: credenciales del proyecto de Supabase (nunca se suben)
 js/config.js
+.env
+
+# MIG-03: reportes generados por los scripts de migración
+reportes/
+node_modules/
