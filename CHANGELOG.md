@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [2.0.0-alpha.1] - MIG-01 (mantenimiento adaptativo · migración)
+
+### Agregado
+- Esquema destino en Supabase: `supabase/migrations/001_esquema_tickets.sql` (tabla `tickets`, restricciones CHECK con las reglas de HU-01 y HU-03, trigger para tickets cerrados y fecha de actualización, Row Level Security).
+- Función `sincronizar_secuencia_tickets()` para continuar el consecutivo después de migrar.
+- Plan de migración en `docs/plan-migracion.md`.
+
 ## [1.4.0] - HU-05 (mantenimiento preventivo)
 
 ### Agregado
