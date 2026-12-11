@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [2.0.0-alpha.2] - MIG-02 (mantenimiento adaptativo · migración)
+
+### Cambiado
+- `js/storage.js` reemplaza `localStorage` por Supabase: listar, crear, actualizar, eliminar y reemplazar todo (HU-05), con traducción camelCase ↔ snake_case.
+- `js/app.js` pasa a operaciones asíncronas e informa el estado de la conexión.
+- La HU-05 restaura los respaldos directamente en la base de datos.
+
+### Agregado
+- `js/config.example.js` como plantilla de la conexión (`js/config.js` queda fuera del repositorio).
+- Indicador "Supabase: conectado" en el encabezado.
+
 ## [2.0.0-alpha.1] - MIG-01 (mantenimiento adaptativo · migración)
 
 ### Agregado
