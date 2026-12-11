@@ -7,6 +7,8 @@ Proyecto académico del módulo **Mantenimiento de Software** (Corporación Univ
 
 No requiere instalación: abre `index.html` en el navegador (se necesita internet para cargar Tailwind CSS desde su CDN).
 
+> **Migración en curso (v2.0.0):** el almacenamiento pasará de `localStorage` a Supabase. Ver [docs/plan-migracion.md](docs/plan-migracion.md).
+
 ## Tecnologías
 
 - HTML5
@@ -23,8 +25,12 @@ No requiere instalación: abre `index.html` en el navegador (se necesita interne
 │   ├── filters.js
 │   ├── backup.js
 │   └── app.js
+├── supabase/
+│   └── migrations/
+│       └── 001_esquema_tickets.sql
 ├── docs/
-│   └── historias-de-usuario.md
+│   ├── historias-de-usuario.md
+│   └── plan-migracion.md
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -37,6 +43,7 @@ No requiere instalación: abre `index.html` en el navegador (se necesita interne
 | `qa` | Pruebas: versión candidata en validación |
 | `develop` | Integración: reúne las historias terminadas |
 | `feature/HU-XX-...` | Desarrollo de cada historia de usuario |
+| `feature/MIG-XX-...` | Desarrollo de cada fase de la migración a Supabase |
 
 Flujo: `feature/*` → `develop` → `qa` → `main` (siempre mediante Pull Request).
 
