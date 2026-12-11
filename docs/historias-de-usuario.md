@@ -88,3 +88,50 @@ Cada historia se implementa en su propia rama `feature/HU-XX-...`, se integra a 
 - [x] Botón "Importar respaldo" que carga un archivo JSON.
 - [x] Se valida la estructura del archivo antes de importarlo y se informa si no es válido.
 - [x] Se pide confirmación antes de reemplazar los tickets actuales.
+
+---
+
+# Migración a Supabase (v2.0.0)
+
+Mantenimiento **adaptativo** aplicado con la técnica de **migración**. Plan completo en [plan-migracion.md](plan-migracion.md).
+
+| ID | Historia | Rama | Versión | Estado |
+|----|----------|------|---------|--------|
+| MIG-01 | Esquema destino en Supabase | `feature/MIG-01-esquema-supabase` | 2.0.0-alpha.1 | Implementada |
+| MIG-02 | Capa de datos sobre Supabase | `feature/MIG-02-capa-datos-supabase` | 2.0.0-alpha.2 | Implementada |
+| MIG-03 | Migración y verificación de datos | `feature/MIG-03-migracion-datos` | 2.0.0 | Implementada |
+
+## MIG-01 · Esquema destino
+
+**Como** administrador de la mesa de ayuda
+**quiero** una tabla en PostgreSQL que represente los tickets con sus reglas
+**para** que los datos tengan tipos, llaves y restricciones que no dependan del navegador.
+
+- [x] Tabla `public.tickets` con las 10 columnas del mapeo de datos.
+- [x] Las reglas de HU-01 y HU-03 existen como restricciones de la base de datos.
+- [x] Un ticket cerrado no se puede modificar (trigger).
+- [x] Row Level Security habilitado.
+- [x] El script se puede ejecutar más de una vez sin errores.
+
+## MIG-02 · Capa de datos sobre Supabase
+
+**Como** agente de mesa de ayuda
+**quiero** que la aplicación lea y escriba los tickets en Supabase
+**para** ver la misma información desde cualquier navegador o equipo.
+
+- [x] `js/storage.js` es el único módulo que conoce la base de datos.
+- [x] Las HU-01 a HU-05 conservan su comportamiento.
+- [x] Las credenciales se leen de `js/config.js`, que no se sube al repositorio.
+- [x] Los errores de conexión y de reglas se muestran como avisos.
+
+## MIG-03 · Migración y verificación de datos
+
+**Como** administrador de la mesa de ayuda
+**quiero** trasladar los tickets existentes de la v1.4.0 a Supabase y comprobar el resultado
+**para** no perder información al cambiar de versión.
+
+- [x] El script toma como origen el respaldo JSON de la HU-05.
+- [x] Los tickets conservan su #ID y sus fechas.
+- [x] Los registros que no cumplen el esquema se reportan con su motivo y no se cargan.
+- [x] Ejecutarlo dos veces no duplica datos.
+- [x] La verificación compara origen y destino campo por campo.

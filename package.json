@@ -1,0 +1,14 @@
+{
+  "name": "mesa-ayuda-tickets",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Mesa de Ayuda - tickets de soporte. Scripts de migración de localStorage a Supabase.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "migrar": "node scripts/migrar-respaldo.mjs",
+    "verificar": "node scripts/verificar-migracion.mjs"
+  }
+}
