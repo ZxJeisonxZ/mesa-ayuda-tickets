@@ -1,6 +1,8 @@
 // Mesa de Ayuda - Lógica principal
-// Versión 1.4.0: validación (HU-01), persistencia (HU-02), estado y técnico (HU-03),
+// Versión 2.0.0: validación (HU-01), persistencia (HU-02), estado y técnico (HU-03),
 // filtros (HU-04) y respaldo/restauración (HU-05).
+// MIG-02: los datos ya no viven en localStorage sino en Supabase (PostgreSQL).
+// Las operaciones de datos ahora son asíncronas y pasan por js/storage.js.
 
 const PRIORIDADES = {
   baja: { etiqueta: 'Baja', clase: 'bg-slate-100 text-slate-700' },
@@ -26,8 +28,8 @@ const ESTADOS = {
 
 const TECNICOS = ['Laura Méndez', 'Carlos Ruiz', 'Andrea Torres', 'Julián Pérez'];
 
-let tickets = Almacen.cargar();
-let siguienteId = Almacen.siguienteId(tickets);
+let tickets = [];
+let cargando = true;
 
 const form = document.getElementById('ticket-form');
 const lista = document.getElementById('ticket-list');
@@ -58,14 +60,29 @@ function mostrarAviso(mensaje, tipo = 'error') {
   temporizadorAviso = setTimeout(() => aviso.classList.add('hidden'), 4000);
 }
 
-function persistir() {
-  Almacen.guardar(tickets);
+function mostrarEstadoConexion(texto, ok) {
+  const indicador = document.getElementById('conexion');
+  indicador.textContent = texto;
+  indicador.className = `text-xs px-2 py-1 rounded ${ok ? 'bg-emerald-500/20 text-emerald-100' : 'bg-red-500/30 text-red-100'}`;
 }
 
-function crearTicket(datos) {
-  const ahora = new Date().toISOString();
-  const ticket = {
-    id: siguienteId++,
+async function cargarTickets() {
+  cargando = true;
+  render();
+  try {
+    tickets = await Almacen.listar();
+    mostrarEstadoConexion('Supabase: conectado', true);
+  } catch (error) {
+    mostrarEstadoConexion('Supabase: sin conexión', false);
+    mostrarAviso(error.message);
+  } finally {
+    cargando = false;
+    render();
+  }
+}
+
+async function crearTicket(datos) {
+  const ticket = await Almacen.crear({
     titulo: datos.titulo.trim(),
     descripcion: datos.descripcion.trim(),
     solicitante: datos.solicitante.trim(),
@@ -73,24 +90,23 @@ function crearTicket(datos) {
     tipo: datos.tipo,
     estado: 'abierto',
     tecnico: '',
-    creadoEn: ahora,
-    actualizadoEn: ahora,
-  };
+  });
   tickets.unshift(ticket);
-  persistir();
   return ticket;
 }
 
-function eliminarTicket(id) {
+async function eliminarTicket(id) {
+  await Almacen.eliminar(id);
   tickets = tickets.filter((t) => t.id !== id);
-  persistir();
 }
 
 /**
  * HU-03: actualiza el estado o el técnico de un ticket aplicando las reglas de negocio.
- * @returns {string|null} Mensaje de error, o null si el cambio se aplicó.
+ * Las reglas se validan aquí (respuesta inmediata) y también en la base de datos
+ * (restricción CHECK y trigger), que ahora es la fuente de verdad.
+ * @returns {Promise<string|null>} Mensaje de error, o null si el cambio se aplicó.
  */
-function actualizarTicket(id, cambios) {
+async function actualizarTicket(id, cambios) {
   const ticket = tickets.find((t) => t.id === id);
   if (!ticket) return 'El ticket no existe.';
   if (ticket.estado === 'cerrado') return 'Un ticket cerrado no se puede modificar.';
@@ -102,9 +118,13 @@ function actualizarTicket(id, cambios) {
     return 'Asigna un técnico antes de pasar el ticket a "En progreso".';
   }
 
-  Object.assign(ticket, cambios, { actualizadoEn: new Date().toISOString() });
-  persistir();
-  return null;
+  try {
+    const actualizado = await Almacen.actualizar(id, cambios);
+    Object.assign(ticket, actualizado);
+    return null;
+  } catch (error) {
+    return error.message;
+  }
 }
 
 function opciones(valores, seleccionado) {
@@ -175,6 +195,11 @@ function criteriosActuales() {
 }
 
 function render() {
+  if (cargando) {
+    contador.textContent = '';
+    lista.innerHTML = '<p class="text-center text-slate-400 bg-white rounded-xl shadow p-6">Cargando tickets desde Supabase…</p>';
+    return;
+  }
   const visibles = Filtros.aplicar(tickets, criteriosActuales());
   contador.textContent = `Mostrando ${visibles.length} de ${tickets.length}`;
   if (tickets.length === 0) {
@@ -188,33 +213,47 @@ function render() {
   lista.innerHTML = visibles.map(renderTicket).join('');
 }
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(form));
   const errores = Validacion.validarTicket(datos);
   mostrarErrores(errores);
   if (!Validacion.esValido(errores)) return;
-  crearTicket(datos);
-  form.reset();
-  render();
+  const boton = form.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  try {
+    const ticket = await crearTicket(datos);
+    form.reset();
+    mostrarAviso(`Ticket #${ticket.id} registrado.`, 'ok');
+  } catch (error) {
+    mostrarAviso(error.message);
+  } finally {
+    boton.disabled = false;
+    render();
+  }
 });
 
-lista.addEventListener('click', (e) => {
+lista.addEventListener('click', async (e) => {
   const boton = e.target.closest('[data-accion]');
   if (!boton) return;
   const id = Number(boton.dataset.id);
   if (boton.dataset.accion === 'eliminar') {
-    eliminarTicket(id);
+    try {
+      await eliminarTicket(id);
+      mostrarAviso(`Ticket #${id} eliminado.`, 'ok');
+    } catch (error) {
+      mostrarAviso(error.message);
+    }
     render();
   }
 });
 
 // HU-03: cambios de estado y de técnico
-lista.addEventListener('change', (e) => {
+lista.addEventListener('change', async (e) => {
   const control = e.target.closest('[data-campo]');
   if (!control) return;
   const id = Number(control.dataset.id);
-  const error = actualizarTicket(id, { [control.dataset.campo]: control.value });
+  const error = await actualizarTicket(id, { [control.dataset.campo]: control.value });
   if (error) {
     mostrarAviso(error);
   } else {
@@ -252,9 +291,7 @@ inputImportar.addEventListener('change', async () => {
     const importados = await Respaldo.importar(archivo);
     const mensaje = `Se reemplazarán los ${tickets.length} ticket(s) actuales por ${importados.length} del respaldo. ¿Continuar?`;
     if (tickets.length > 0 && !confirm(mensaje)) return;
-    tickets = importados;
-    siguienteId = Almacen.siguienteId(tickets);
-    persistir();
+    tickets = await Almacen.reemplazarTodo(importados);
     render();
     mostrarAviso(`Respaldo importado: ${importados.length} ticket(s).`, 'ok');
   } catch (error) {
@@ -262,4 +299,13 @@ inputImportar.addEventListener('change', async () => {
   }
 });
 
-render();
+// MIG-02: conexión con Supabase al iniciar
+try {
+  Almacen.iniciar();
+  cargarTickets();
+} catch (error) {
+  cargando = false;
+  mostrarEstadoConexion('Supabase: sin configurar', false);
+  render();
+  mostrarAviso(error.message);
+}
